@@ -1,53 +1,28 @@
 # Off-Season Training Block
 
-A single-page app for a 23-week off-season speed and fitness block (28 Sep 2026 - 7 Mar 2027), built around GAA squad training on Tuesday and Friday nights.
-Today's session, the full week, gym loads in kilos, running paces calculated from a 1 km time,
-and the January strength test.
+Phone-first training app for the off-season block (28 Sep 2026 - 7 Mar 2027), with a dashboard layout on wide screens.
+Live at https://callumgrant190-cpu.github.io/Off-Season/ - add it to the home screen from Safari.
 
-Everything is in `index.html`: no build step, no dependencies, no backend. Open the file and it runs.
+## What it does
 
-## Put it online with GitHub Pages
+- **Today**: morning check-in (sleep, energy, soreness, mood, stress, optional resting HR / HRV / weight), today's training with one-tap logging, uni deadlines, today and tomorrow in full.
+- **Day**: hourly timeline. Tap a block for the session and to log it (RPE, minutes, notes and weights). Logged blocks show a tick.
+- **Week**: the week's day cards.
+- **Stats**: countdowns, readiness, training load (session RPE x minutes, acute:chronic ratio), weekly plan vs done, muscle-load body map, 28-day readiness trend, adherence, recent sessions, backup.
+- **Loads / Paces / Plan**: 1RM-driven gym loads, run paces from the 1 km time, the block explained.
 
-1. Create a new repository on github.com (public, no README).
-2. Upload these files to the root of it: `index.html`, `manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png`.
-   Or, from a terminal:
+## Files
 
-   ```bash
-   git init
-   git add .
-   git commit -m "Off-season training block"
-   git branch -M main
-   git remote add origin https://github.com/<your-username>/<repo>.git
-   git push -u origin main
-   ```
+| File | Purpose |
+|---|---|
+| `plan.js` | The plan data. **A new plan replaces only this file.** Format: `PLAN-FORMAT.md` |
+| `index.html` | Layout and styles |
+| `app.js` | Plan views (Today, Day, Week, Loads, Paces, Plan) |
+| `track.js` | Logging, check-in, load, dashboard, backup |
+| `sw.js` | Offline support: network first, cached copy when there is no signal |
+| `offseason.ics` | Calendar feed built from `plan.js` |
 
-3. In the repo: Settings > Pages > Source: "Deploy from a branch", branch `main`, folder `/ (root)`. Save.
-4. Wait a minute, then open `https://<your-username>.github.io/<repo>/`.
+## Your data
 
-## Install it on your phone
-
-Open that address in Safari, tap share, then **Add to Home Screen**. Because this version ships a manifest
-and a service worker, it installs with its own icon and name, opens without browser chrome, and works
-offline after the first visit.
-
-On Android, Chrome offers "Install app" from the menu.
-
-## Updating an existing deployment
-
-Replace `index.html` and `sw.js`, commit and push. `sw.js` carries a `CACHE` version string; it is bumped on every
-content change so installed phones fetch the new version instead of serving the cached one. If a phone still shows the
-old plan, close the app fully and reopen it once.
-
-## Changing the plan
-
-The whole 23 weeks live in the `DATA` object at the top of the `<script>` block in `index.html`:
-one entry per week, seven days each, with `r` (running), `g` (gym), `i` (isometrics), `t` (times) and
-`s` (study). Edit, commit, push; Pages redeploys in about a minute. The service worker cache is versioned
-by the `CACHE` string in `sw.js` - bump it (`offseason-v2`) when you change the app so phones pick the new
-version up rather than serving the cached one.
-
-## Notes
-
-- The 1 km time and max heart rate you enter are stored in that browser's localStorage. They are per-device
-  and never leave it.
-- No analytics, no network calls, no accounts.
+Logs and check-ins are stored on the device only (browser storage). Back up from Stats > Your data:
+JSON for a full backup you can restore on another phone or browser, CSV for spreadsheets.
