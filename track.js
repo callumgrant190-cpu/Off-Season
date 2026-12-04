@@ -6,8 +6,8 @@ let LOG = loadLog();
 let editingCI = false, sheetCtx = null;
 
 function loadLog(){
-  try { const v = JSON.parse(localStorage.getItem(LOG_KEY)); if (v && v.s && v.w) { v.meta = v.meta || {}; return v; } } catch(e){}
-  return {v: 1, s: {}, w: {}, meta: {}};
+  try { const v = JSON.parse(localStorage.getItem(LOG_KEY)); if (v && v.s && v.w) { v.meta = v.meta || {}; v.t = v.t || {}; return v; } } catch(e){}
+  return {v: 1, s: {}, w: {}, t: {}, meta: {}};
 }
 function saveLog(){
   try { localStorage.setItem(LOG_KEY, JSON.stringify(LOG)); return true; }
@@ -267,8 +267,8 @@ function recentCard(){
     </tbody></table></div>` : `<p class="note">Nothing logged yet. Tap a session on the Today tab or in the Day view.</p>`}</section>`;
 }
 function dataCard(){
-  const n = Object.keys(LOG.s).length, m = Object.keys(LOG.w).length, last = LOG.meta.lastExport;
-  return `<section class="card"><div class="c-h"><h3>Your data</h3><span class="eyebrow">${n} sessions · ${m} check-ins</span></div>
+  const n = Object.keys(LOG.s).length, m = Object.keys(LOG.w).length, q = Object.keys(LOG.t || {}).length, last = LOG.meta.lastExport;
+  return `<section class="card"><div class="c-h"><h3>Your data</h3><span class="eyebrow">${n} sessions · ${m} check-ins · ${q} ticks</span></div>
     <p class="note">Everything stays on this phone. Back it up weekly; import the file on a new phone or browser to carry on.</p>
     <p class="note">Last backup: <b>${last ? `${Math.floor((Date.now() - last) / 86400000)} days ago` : "never"}</b></p>
     <div class="lg-act wrapbtn"><button class="btn pri" data-act="export">Back up (JSON)</button>
@@ -396,7 +396,7 @@ function importJSON(file){
     let d; try { d = JSON.parse(rd.result); } catch(e){ toast("That file is not a backup"); return; }
     if (!d || d.app !== "offseason" || !d.log || !d.log.s || !d.log.w) { toast("That file is not an Off-Season backup"); return; }
     let n = 0;
-    [["s"], ["w"]].forEach(([k]) => Object.entries(d.log[k]).forEach(([id, v]) => {
+    [["s"], ["w"], ["t"]].forEach(([k]) => Object.entries(d.log[k] || {}).forEach(([id, v]) => {
       const cur = LOG[k][id]; if (!cur || (v.at || 0) > (cur.at || 0)) { LOG[k][id] = v; n++; } }));
     if (d.log.meta && d.log.meta.since && (!LOG.meta.since || d.log.meta.since < LOG.meta.since)) LOG.meta.since = d.log.meta.since;
     Object.entries(d.settings || {}).forEach(([k, v]) => { if (SETTINGS.includes(k) && store.get(k, null) === null) store.set(k, v); });
@@ -464,11 +464,13 @@ document.addEventListener("submit", ev => {
 });
 
 /* ---------- start ---------- */
-TABS = TABS.map(([n, f]) => n === "today" ? [n, () => renderToday()] : [n, f]);
-TABS.splice(3, 0, ["stats", renderStats]);
-TABS.forEach(([n]) => { document.getElementById("t-" + n).onclick = () => show(n); });
-document.getElementById("range").textContent = `${longDate(DATA.weeks[0].from)} – ${longDate(DATA.weeks[NWEEKS - 1].to)}`;
-{
+/* Starts after every script has loaded, so later files (study.js) can add their tabs and wrappers first. */
+document.addEventListener("DOMContentLoaded", () => {
+  TABS = TABS.map(([n, f]) => n === "today" ? [n, () => renderToday()] : [n, f]);
+  const after = Math.max(TABS.findIndex(t => t[0] === "study"), TABS.findIndex(t => t[0] === "week"));
+  TABS.splice(after + 1, 0, ["stats", renderStats]);
+  TABS.forEach(([n]) => { document.getElementById("t-" + n).onclick = () => show(n); });
+  document.getElementById("range").textContent = `${longDate(DATA.weeks[0].from)} – ${longDate(DATA.weeks[NWEEKS - 1].to)}`;
   const h = location.hash.slice(1);
   show(TABS.some(t => t[0] === h) ? h : store.get("tab", "today"));
-}
+});

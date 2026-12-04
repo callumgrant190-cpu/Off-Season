@@ -33,6 +33,7 @@ Plain JavaScript, top-level `const`s, no `import`/`export`. Dates are `YYYY-MM-D
 | `ORM_DEF` | `{tb, fs, bp}` | Default 1RMs in kg |
 | `ZONES` | `[[name, multiple of 1 km pace, "where it is used"]]` | Paces tab |
 | `VOL_WEEK` | `w => true/false` | Weeks with Monday volunteering 09:30-12:00 |
+| `STUDY_TARGETS` | `[{label, lane, from, to, hours}]` | Hour targets the Study tab tracks, e.g. the 40 h Christmas research block. Optional |
 | `PLAN_HTML` | HTML string | Plan tab, "What this block is" down to the weekly list |
 | `LOADS_HTML` | HTML string | Loads tab text below the lifts table, including the test targets |
 
@@ -48,3 +49,14 @@ so sessions keep their colour, their muscle-map regions and their log history.
 
 A logged session is keyed by date, start time and name. If a new plan moves or renames a session that is already logged,
 the log still counts towards load and history; it just no longer ticks the new block in the Day view.
+
+## The Christmas research block
+
+The end of `plan.js` adds the 40 h Christmas research block: `STUDY_OVERRIDE` days for 21 Dec - 3 Jan (20 h of Project a week,
+Mon-Thu, with 25 Dec, 1 Jan and the lab-shift weekends free), `FOCUS` for weeks 13-14 and `STUDY_TARGETS`.
+**A new `plan.js` must keep that block**, or carry the same hours in its own `STUDY_OVERRIDE`, or the Study tab loses the 40 h target.
+
+## Study tab ticks
+
+Ticks are keyed by date, start time and lane (study blocks) or date, time and module (uni items).
+Moving a block keeps its old tick on the old slot; the hours already ticked still count.

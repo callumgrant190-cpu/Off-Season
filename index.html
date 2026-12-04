@@ -204,7 +204,7 @@ header.top .wrap{padding-bottom:0}
 nav button[aria-selected="true"]{border-bottom-color:var(--aero)}
 @media(max-width:640px){
   header.top nav{background:rgba(16,18,22,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top-color:var(--gline);padding-inline:4px}
-  header.top nav button{font-size:10.5px;padding:8px 0;letter-spacing:.02em}
+  header.top nav button{font-size:9.5px;padding:8px 0;letter-spacing:0}
   header.top nav button[aria-selected="true"]{color:var(--aero);background:rgba(76,201,240,.12)}
 }
 .today{border-left:3px solid var(--aero)}
@@ -324,6 +324,32 @@ details input{width:100px}
   .mini{grid-template-columns:repeat(3,minmax(0,1fr))}
   #v-loads,#v-paces,#v-day{max-width:960px;margin:0 auto}
 }
+
+/* ---------- Study tab ---------- */
+.chks{display:grid;gap:6px}
+.chk{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;width:100%;text-align:left;font:inherit;color:var(--fg);cursor:pointer;
+  background:var(--t,rgba(255,255,255,.03));border:0;border-left:3px solid var(--c,var(--line));border-radius:9px;padding:9px 10px}
+.chk .box{width:20px;height:20px;border-radius:6px;border:2px solid var(--c,var(--muted));margin-top:1px;display:grid;place-items:center}
+.chk.on .box{background:var(--c,var(--aero))}
+.chk.on .box::after{content:"";width:5px;height:10px;border:solid #0b0d10;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.chk.on b,.chk.on .chk-x{opacity:.55}
+.chk.on b{text-decoration:line-through;text-decoration-thickness:1px}
+.chk-b{display:flex;flex-direction:column;min-width:0}
+.chk-t{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.chk b{font-size:14.5px;font-weight:600}
+.chk-x{font-size:13px;color:var(--muted);line-height:1.4}
+.bar{height:6px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--c,var(--c-proj));border-radius:99px}
+.ln{display:grid;grid-template-columns:104px 1fr 86px;gap:10px;align-items:center;font-size:13px}
+.ln b{font-family:var(--mono);font-size:12px;text-align:right;font-weight:500}
+.target{border-left:3px solid var(--c-proj)}
+.sday.today{border-left:3px solid var(--aero)}
+.sgrid .card{margin:0 0 12px}
+@media(min-width:1100px){
+  .sgrid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:16px;align-items:start}
+  .s-days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+  .s-days .card{margin:0}
+}
 </style>
 
 <header class="top"><div class="wrap">
@@ -332,6 +358,7 @@ details input{width:100px}
     <button role="tab" id="t-today" aria-selected="true">Today</button>
     <button role="tab" id="t-day" aria-selected="false">Day</button>
     <button role="tab" id="t-week" aria-selected="false">Week</button>
+    <button role="tab" id="t-study" aria-selected="false">Study</button>
     <button role="tab" id="t-stats" aria-selected="false">Stats</button>
     <button role="tab" id="t-loads" aria-selected="false">Loads</button>
     <button role="tab" id="t-paces" aria-selected="false">Paces</button>
@@ -343,6 +370,7 @@ details input{width:100px}
   <section id="v-today"></section>
   <section id="v-day" hidden></section>
   <section id="v-week" hidden></section>
+  <section id="v-study" hidden></section>
   <section id="v-stats" hidden></section>
   <section id="v-loads" hidden></section>
   <section id="v-paces" hidden></section>
@@ -351,6 +379,7 @@ details input{width:100px}
 <script src="plan.js"></script>
 <script src="app.js"></script>
 <script src="track.js"></script>
+<script src="study.js"></script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
